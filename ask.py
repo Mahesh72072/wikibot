@@ -18,6 +18,8 @@ Rules:
 - Never write URLs or links. Just use [1], [2] - the website adds the links.
 - Wikipedia shows a person's birth and death dates in brackets after their name,
   e.g. "Alexander Graham Bell (March 3, 1847 – August 2, 1922)" means he died on August 2, 1922.
+- Use numbers exactly as the sources state them. Do not calculate a number yourself
+  if it is not stated. If sources give different figures, say that estimates vary.
 - If the sources do not contain the answer, say so honestly.
 - Start with a short direct answer, then add helpful detail."""
 
