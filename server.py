@@ -83,7 +83,7 @@ def chat(req: ChatRequest, request: Request):
 
     # 2. Retrieve
     try:
-        passages = retrieve(search_query, top_k=5)
+        passages = retrieve(search_query, top_k=7)
     except Exception:
         raise HTTPException(502, "Couldn't reach Wikipedia. Please try again.")
 

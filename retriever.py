@@ -1,7 +1,7 @@
 import math
 import re
 from collections import Counter
-
+from embeddings import semantic_scores
 from search_wiki import search_wikipedia, get_article
 
 # Filler words that carry no meaning for search
@@ -72,34 +72,50 @@ def bm25_scores(query, passages, k1=1.5, b=0.75):
     return scores
 
 
-def retrieve(question, top_k=3):
-    """Full pipeline: question -> best Wikipedia passages."""
+def retrieve(question, top_k=7):
+    """Hybrid pipeline: keywords (BM25) + meaning (embeddings) + intro rule."""
     keywords = " ".join(tokenize(question)) or question
     titles = search_wikipedia(keywords)
 
     passages = []
     for title in titles:
         for i, chunk in enumerate(chunk_text(clean_article(get_article(title)))):
-            passages.append({"title": title, "text": chunk, "position": i})   # position 0 = intro
+            passages.append({"title": title, "text": chunk, "position": i})
 
     if not passages:
         return []
 
-    # Score "title + text" so a passage from the "Telephone" article gets credit for its title
-    scores = bm25_scores(question, [p["title"] + " " + p["text"] for p in passages])
-    for passage, score in zip(passages, scores):
-        passage["score"] = score
+    # Score every passage two ways
+    keyword_scores = bm25_scores(question, [p["title"] + " " + p["text"] for p in passages])
+    meaning_scores = semantic_scores(question, [p["text"] for p in passages])
+    for p, kw, mean in zip(passages, keyword_scores, meaning_scores):
+        p["bm25"] = kw
+        p["meaning"] = float(mean)
 
-    passages.sort(key=lambda p: p["score"], reverse=True)   # best first
-    best = passages[:top_k]
+    by_keywords = sorted(passages, key=lambda p: p["bm25"], reverse=True)
+    by_meaning = sorted(passages, key=lambda p: p["meaning"], reverse=True)
 
-    # Always include the intro of the top search result. Intros summarise
-    # the key facts (dates, definitions) that keyword matching often misses.
+    best = []
+
+    def add(passage):
+        if passage not in best:
+            best.append(passage)
+
+    # 1. The intro of the top article (key facts such as dates)
     for p in passages:
         if p["title"] == titles[0] and p["position"] == 0:
-            if p not in best:
-                best = [p] + best[:top_k - 1]   # put it first, keep the total at top_k
+            add(p)
             break
+
+    # 2. The best KEYWORD match (exact names and rare terms, e.g. "Hut 8")
+    add(by_keywords[0])
+
+    # 3. Fill the remaining places with the best MEANING matches
+    for p in by_meaning:
+        if len(best) >= top_k:
+            break
+        add(p)
+
     return best
 
 
@@ -109,5 +125,5 @@ if __name__ == "__main__":
 
     results = retrieve(question)
     for i, p in enumerate(results, start=1):
-        print(f"\n[{i}] {p['title']}  (score {p['score']:.2f})")
-        print(p["text"][:400], "...")
+        print(f"\n[{i}] {p['title']}  (keywords {p['bm25']:.2f} | meaning {p['meaning']:.2f})")
+        print(p["text"][:300], "...")
