@@ -1,0 +1,139 @@
+/* ---------- Design tokens: change these to re-theme the whole site ---------- */
+:root {
+  --bg: #07070f;
+  --panel: rgba(255, 255, 255, 0.06);       /* see-through white = "glass" */
+  --panel-strong: rgba(255, 255, 255, 0.1);
+  --border: rgba(255, 255, 255, 0.12);
+  --text: #eceaf6;
+  --muted: #9b98b3;
+  --a1: #7c5cff;   /* accent: violet */
+  --a2: #00d4ff;   /* accent: cyan */
+  --a3: #ff4ecd;   /* accent: pink */
+  --radius: 18px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: Inter, system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;               /* stack header, chat, input box vertically */
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+}
+
+/* ---------- Animated aurora background ---------- */
+.aurora { position: fixed; inset: 0; z-index: -1; filter: blur(90px); opacity: .55; }
+.aurora span { position: absolute; border-radius: 50%; animation: float 18s ease-in-out infinite alternate; }
+.aurora span:nth-child(1) { width: 45vw; height: 45vw; background: var(--a1); top: -10%; left: -10%; }
+.aurora span:nth-child(2) { width: 35vw; height: 35vw; background: var(--a2); bottom: -15%; right: -5%; animation-delay: -6s; }
+.aurora span:nth-child(3) { width: 25vw; height: 25vw; background: var(--a3); top: 40%; left: 45%; animation-delay: -12s; opacity: .6; }
+@keyframes float { to { transform: translate(8vw, 6vh) scale(1.15); } }
+
+/* ---------- Header ---------- */
+.topbar { width: min(900px, 94vw); display: flex; justify-content: space-between; align-items: center; padding: 18px 4px; }
+.brand { display: flex; gap: 12px; align-items: center; }
+.logo {
+  width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
+  font: 700 22px "Space Grotesk"; color: white;
+  background: linear-gradient(135deg, var(--a1), var(--a2));
+  box-shadow: 0 0 28px rgba(124, 92, 255, .55);    /* glow */
+}
+h1 { font: 700 20px "Space Grotesk"; letter-spacing: 2px; }
+.tag { font-size: 12px; color: var(--muted); }
+.status {
+  display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted);
+  padding: 7px 12px; border: 1px solid var(--border); border-radius: 99px; background: var(--panel);
+  backdrop-filter: blur(12px);    /* frosted glass: blurs what's behind */
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #f5b400; }
+.status.ok .dot { background: #2ee59d; box-shadow: 0 0 10px #2ee59d; }
+.status.bad .dot { background: #ff5c7a; }
+
+/* ---------- Chat area ---------- */
+.chat { flex: 1; width: min(900px, 94vw); overflow-y: auto; padding: 10px 4px 24px; scroll-behavior: smooth; }
+.chat::-webkit-scrollbar { width: 6px; }
+.chat::-webkit-scrollbar-thumb { background: var(--border); border-radius: 9px; }
+
+.hero { text-align: center; padding: 7vh 10px 20px; animation: rise .6s ease; }
+.orb {
+  width: 92px; height: 92px; margin: 0 auto 22px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 42px; background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.25), rgba(124,92,255,.25));
+  border: 1px solid var(--border); box-shadow: 0 0 60px rgba(0, 212, 255, .35);
+  animation: pulse 4s ease-in-out infinite;
+}
+@keyframes pulse { 50% { transform: translateY(-6px); box-shadow: 0 0 80px rgba(124, 92, 255, .5); } }
+.hero h2 { font: 700 clamp(26px, 4.4vw, 42px)/1.15 "Space Grotesk"; }
+/* Gradient text: paint a gradient, then clip it to the letters */
+.grad { background: linear-gradient(90deg, var(--a2), var(--a1), var(--a3)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero p { color: var(--muted); margin: 14px 0 28px; }
+.suggestions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.chip {
+  font: 500 14px Inter; color: var(--text); cursor: pointer; padding: 10px 16px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 99px;
+  backdrop-filter: blur(12px); transition: .2s;
+}
+.chip:hover { background: var(--panel-strong); border-color: var(--a2); transform: translateY(-2px); }
+
+/* ---------- Messages ---------- */
+.msg { display: flex; gap: 12px; margin: 18px 0; animation: rise .35s ease; }
+.msg.user { flex-direction: row-reverse; }      /* your messages on the right */
+.avatar { flex: none; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font: 700 12px "Space Grotesk"; }
+.msg.bot .avatar { background: linear-gradient(135deg, var(--a1), var(--a2)); }
+.msg.user .avatar { background: var(--panel-strong); border: 1px solid var(--border); }
+.bubble {
+  max-width: 78%; padding: 14px 18px; border-radius: var(--radius); line-height: 1.6; font-size: 15px;
+  background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px);
+  overflow-wrap: anywhere;
+}
+.msg.user .bubble { background: linear-gradient(135deg, rgba(124,92,255,.85), rgba(0,160,255,.75)); border: none; }
+.bubble p + p, .bubble ul { margin-top: 8px; }
+.bubble ul { padding-left: 20px; }
+.bubble strong { color: #fff; }
+/* [1] citation badges */
+.cite {
+  display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; margin: 0 1px;
+  font-size: 11px; font-weight: 600; border-radius: 6px; vertical-align: 2px;
+  background: rgba(0, 212, 255, .18); color: var(--a2); text-decoration: none;
+}
+.cite:hover { background: var(--a2); color: #000; }
+
+/* Source cards under each answer */
+.sources { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin-top: 12px; }
+.source {
+  display: block; padding: 10px 12px; border-radius: 12px; text-decoration: none; color: var(--text);
+  background: rgba(0, 0, 0, .25); border: 1px solid var(--border); transition: .2s;
+}
+.source:hover { border-color: var(--a2); transform: translateY(-2px); }
+.source b { display: block; font-size: 13px; margin-bottom: 4px; }
+.source b span { color: var(--a2); margin-right: 4px; }
+.source small { font-size: 12px; color: var(--muted); }
+
+/* Three bouncing "typing" dots */
+.typing span { display: inline-block; width: 8px; height: 8px; margin: 0 2px; border-radius: 50%; background: var(--a2); animation: bounce 1.2s infinite; }
+.typing span:nth-child(2) { animation-delay: .15s; background: var(--a1); }
+.typing span:nth-child(3) { animation-delay: .3s; background: var(--a3); }
+@keyframes bounce { 0%, 60%, 100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-7px); opacity: 1; } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+
+/* ---------- Input box ---------- */
+.composer {
+  width: min(900px, 94vw); display: flex; gap: 10px; align-items: flex-end; padding: 10px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 22px; backdrop-filter: blur(16px);
+  transition: border-color .2s, box-shadow .2s;
+}
+.composer:focus-within { border-color: rgba(0, 212, 255, .6); box-shadow: 0 0 0 4px rgba(0, 212, 255, .12); }
+textarea { flex: 1; resize: none; border: none; outline: none; background: transparent; color: var(--text); font: 15px/1.5 Inter; padding: 8px 10px; max-height: 160px; }
+textarea::placeholder { color: var(--muted); }
+#send { flex: none; width: 44px; height: 44px; border: none; border-radius: 14px; cursor: pointer; color: white; background: linear-gradient(135deg, var(--a1), var(--a2)); transition: .2s; }
+#send:hover { transform: scale(1.06); box-shadow: 0 0 20px rgba(0, 212, 255, .5); }
+#send:disabled { opacity: .4; cursor: default; transform: none; box-shadow: none; }
+.foot { font-size: 11px; color: var(--muted); padding: 10px 0 14px; text-align: center; }
+.foot a { color: var(--a2); }
+
+/* ---------- Phones ---------- */
+@media (max-width: 600px) {
+  .bubble { max-width: 88%; font-size: 14px; }
+  .tag, #status-text { display: none; }
+}
